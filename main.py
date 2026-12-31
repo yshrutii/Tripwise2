@@ -1,4 +1,3 @@
-
 from datetime import date
 from dataclasses import dataclass
 import json
@@ -6,20 +5,25 @@ import csv
 from pathlib import Path
 import numpy as np
 
-from models.trip import Trip
-from models.destination import Destination
-from models.expense import Expense
-from models.transport import Transport
-from models.travel_category import TravelCategory
+from trip import Trip
+from destination import Destination
+from expense import Expense
+from transport import Transport
+from travel_category import TravelCategory
 
 
 # ==========================================
-# CO1 - TRIPWISE TRAVEL SYSTEM
+# TRIPWISE TRAVEL SYSTEM
 # ==========================================
 
 print("================================")
-print("       TRIPWISE TRAVEL SYSTEM")
+print("     TRIPWISE TRAVEL SYSTEM")
 print("================================")
+
+
+# ==========================================
+# CO1 - TRIP DETAILS
+# ==========================================
 
 print("\nENTER TRIP DETAILS")
 
@@ -37,27 +41,49 @@ end_date = date.fromisoformat(
 transport_mode = input("Enter Transport Mode: ")
 category_name = input("Enter Travel Category: ")
 
+
+# Creating Trip Object
+
 trip1 = Trip(
-    trip_id, city, start_date, end_date,
-    transport_mode, category_name
+    trip_id,
+    city,
+    start_date,
+    end_date,
+    transport_mode,
+    category_name
 )
 
+
+# Creating Destination Object
+
 destination1 = Destination(
-    1, city,
+    1,
+    city,
     input("Enter Country: "),
     input("Enter Destination Description: ")
 )
 
+
+# Creating Transport Object
+
 transport1 = Transport(
-    1, transport_mode,
+    1,
+    transport_mode,
     input("Enter Transport Provider: "),
     float(input("Enter Transport Cost: "))
 )
 
+
+# Creating Travel Category Object
+
 category1 = TravelCategory(
-    1, category_name,
+    1,
+    category_name,
     input("Enter Category Description: ")
 )
+
+
+# Creating Expense Object
 
 print("\nENTER EXPENSE DETAILS")
 
@@ -66,11 +92,20 @@ expense1 = Expense(
     trip_id,
     input("Enter Expense Category: "),
     float(input("Enter Expense Amount: ")),
-    date.fromisoformat(input("Enter Expense Date (YYYY-MM-DD): ")),
+    date.fromisoformat(
+        input("Enter Expense Date (YYYY-MM-DD): ")
+    ),
     input("Enter Expense Description: ")
 )
 
-print("\n===== TRIPWISE REPORT =====")
+
+# ==========================================
+# DISPLAY TRIPWISE REPORT
+# ==========================================
+
+print("\n================================")
+print("       TRIPWISE REPORT")
+print("================================")
 
 print("\nTRIP DETAILS")
 print(trip1)
@@ -87,19 +122,32 @@ print(category1)
 print("\nEXPENSE DETAILS")
 print(expense1)
 
+
+# ==========================================
+# MUTABILITY
+# ==========================================
+
 print("\n===== MUTABILITY =====")
 
 expense1.amount = 6000.0
+
 print("Updated Expense:")
 print(expense1)
+
+
+# ==========================================
+# IMMUTABILITY
+# ==========================================
 
 print("\n===== IMMUTABILITY =====")
 
 try:
     destination1.city = "Mumbai"
+
 except Exception as e:
     print("Destination cannot be changed!")
     print("Error:", e)
+
 
 print("\n===== CO1 COMPLETED =====")
 
@@ -108,7 +156,10 @@ print("\n===== CO1 COMPLETED =====")
 # CO2 - DATA MANAGEMENT
 # ==========================================
 
-print("\n===== CO2 IMPLEMENTATION =====")
+print("\n================================")
+print("       CO2 IMPLEMENTATION")
+print("================================")
+
 
 DATA_FOLDER = Path("Data")
 DATA_FOLDER.mkdir(exist_ok=True)
@@ -117,8 +168,11 @@ JSON_FILE = DATA_FOLDER / "trips.json"
 CSV_FILE = DATA_FOLDER / "trips.csv"
 
 
+# 1. DATACLASS
+
 @dataclass
 class TripRecord:
+
     trip_id: int
     city: str
     start_date: str
@@ -131,82 +185,196 @@ class TripRecord:
     budget: float
 
 
-# Sample Records
+# 2. SAMPLE RECORDS
+
 sample_records = [
-    TripRecord(101, "Goa", "2026-12-10", "2026-12-15",
-               "Flight", 1500, "Hotel", 6000, "Vacation", 10000),
 
-    TripRecord(102, "Mumbai", "2026-12-18", "2026-12-21",
-               "Train", 1200, "Food", 2000, "Business", 8000),
+    TripRecord(
+        101, "Goa",
+        "2026-12-10", "2026-12-15",
+        "Flight", 1500.0,
+        "Hotel", 6000.0,
+        "Vacation", 10000.0
+    ),
 
-    TripRecord(103, "Delhi", "2026-12-25", "2026-12-28",
-               "Bus", 800, "Shopping", 3000, "Personal", 7000)
+    TripRecord(
+        102, "Mumbai",
+        "2026-12-18", "2026-12-21",
+        "Train", 1200.0,
+        "Food", 2000.0,
+        "Business", 8000.0
+    ),
+
+    TripRecord(
+        103, "Delhi",
+        "2026-12-25", "2026-12-28",
+        "Bus", 800.0,
+        "Shopping", 3000.0,
+        "Personal", 7000.0
+    )
+
 ]
 
 
-def save_json(records):
-    with open(JSON_FILE, "w") as file:
-        json.dump(records, file, indent=4)
+# 3. LIST
 
+trip_records = [record for record in sample_records]
+
+print("\nLIST - TRIP RECORDS")
+
+for record in trip_records:
+    print(record)
+
+
+# 4. DICTIONARY
+
+trip_dictionary = {
+    record.trip_id: record.city
+    for record in trip_records
+}
+
+print("\nDICTIONARY - TRIP ID AND CITY")
+print(trip_dictionary)
+
+
+# 5. SET
+
+cities = {
+    record.city
+    for record in trip_records
+}
+
+print("\nSET - UNIQUE CITIES")
+print(cities)
+
+
+# 6. TUPLE
+
+trip_dates = (
+    sample_records[0].start_date,
+    sample_records[0].end_date
+)
+
+print("\nTUPLE - TRIP DATES")
+print(trip_dates)
+
+
+# 7. CONVERT RECORD INTO DICTIONARY
+
+def record_to_dict(record):
+
+    return {
+        "trip_id": record.trip_id,
+        "city": record.city,
+        "start_date": record.start_date,
+        "end_date": record.end_date,
+        "transport_mode": record.transport_mode,
+        "transport_cost": record.transport_cost,
+        "expense_category": record.expense_category,
+        "expense_amount": record.expense_amount,
+        "travel_category": record.travel_category,
+        "budget": record.budget
+    }
+
+
+# 8. SAVE JSON
+
+def save_json(records):
+
+    try:
+        with open(JSON_FILE, "w") as file:
+            json.dump(records, file, indent=4)
+
+        print("JSON data saved successfully!")
+
+    except (OSError, TypeError) as error:
+        print("JSON Error:", error)
+
+
+# 9. LOAD JSON
 
 def load_json():
+
     try:
         if JSON_FILE.exists():
+
             with open(JSON_FILE, "r") as file:
                 data = json.load(file)
+
                 if isinstance(data, list):
                     return data
-    except (OSError, json.JSONDecodeError) as e:
-        print("JSON Error:", e)
 
-    return []
+        return []
 
+    except (OSError, json.JSONDecodeError) as error:
+        print("JSON Loading Error:", error)
+        return []
+
+
+# 10. SAVE CSV
 
 def save_csv(records):
+
     if not records:
         return
 
-    with open(CSV_FILE, "w", newline="") as file:
-        writer = csv.DictWriter(
-            file, fieldnames=records[0].keys()
-        )
-        writer.writeheader()
-        writer.writerows(records)
+    try:
+        with open(CSV_FILE, "w", newline="") as file:
 
+            fields = list(records[0].keys())
+
+            writer = csv.DictWriter(
+                file,
+                fieldnames=fields
+            )
+
+            writer.writeheader()
+            writer.writerows(records)
+
+        print("CSV data saved successfully!")
+
+    except (OSError, csv.Error) as error:
+        print("CSV Error:", error)
+
+
+# 11. LOAD CSV
 
 def load_csv():
+
     try:
         if CSV_FILE.exists():
+
             with open(CSV_FILE, "r", newline="") as file:
-                return list(csv.DictReader(file))
-    except (OSError, csv.Error) as e:
-        print("CSV Error:", e)
 
-    return []
+                reader = csv.DictReader(file)
+
+                return list(reader)
+
+        return []
+
+    except (OSError, csv.Error) as error:
+        print("CSV Loading Error:", error)
+        return []
 
 
-# List, Dictionary, Set and Tuple
+# INITIALIZE DATA
 
 records = load_json()
 
 if not records:
+
     records = [
-        {
-            "trip_id": r.trip_id,
-            "city": r.city,
-            "start_date": r.start_date,
-            "end_date": r.end_date,
-            "transport_mode": r.transport_mode,
-            "transport_cost": r.transport_cost,
-            "expense_category": r.expense_category,
-            "expense_amount": r.expense_amount,
-            "travel_category": r.travel_category,
-            "budget": r.budget
-        }
-        for r in sample_records
+        record_to_dict(record)
+        for record in sample_records
     ]
 
+
+# ADD CURRENT CO1 TRIP
+
+if not any(int(r["trip_id"]) == trip_id for r in records):
+
     records.append({
+
         "trip_id": trip_id,
         "city": city,
         "start_date": str(start_date),
@@ -217,52 +385,57 @@ if not records:
         "expense_amount": expense1.amount,
         "travel_category": category_name,
         "budget": 10000.0
+
     })
 
-    save_json(records)
-    save_csv(records)
+save_json(records)
+save_csv(records)
 
-trip_cities = [r["city"] for r in records]
-trip_dictionary = {r["trip_id"]: r["city"] for r in records}
-unique_cities = set(trip_cities)
-trip_tuple = tuple(trip_cities)
 
-print("\nList:", trip_cities)
-print("Dictionary:", trip_dictionary)
-print("Set:", unique_cities)
-print("Tuple:", trip_tuple)
-
+# 12. INPUT VALIDATION
 
 def get_positive_number(message):
+
     while True:
+
         try:
             value = float(input(message))
+
             if value <= 0:
                 print("Enter a positive value!")
                 continue
+
             return value
+
         except ValueError:
-            print("Enter a valid number!")
+            print("Invalid number!")
 
 
 def get_valid_date(message):
+
     while True:
+
         try:
             return date.fromisoformat(input(message))
-        except ValueError:
-            print("Invalid date! Use YYYY-MM-DD.")
 
+        except ValueError:
+            print("Enter date in YYYY-MM-DD format!")
+
+
+# 13. ADD TRIP
 
 def add_trip():
-    print("\nENTER NEW TRIP DETAILS")
 
     try:
+
         new_id = int(input("Enter Trip ID: "))
 
-        for record in records:
-            if int(record["trip_id"]) == new_id:
-                print("Trip ID already exists!")
-                return
+        if any(
+            int(record["trip_id"]) == new_id
+            for record in records
+        ):
+            print("Trip ID already exists!")
+            return
 
         new_city = input("Enter City: ").strip()
 
@@ -270,23 +443,42 @@ def add_trip():
             print("City cannot be empty!")
             return
 
-        new_start = get_valid_date("Enter Start Date (YYYY-MM-DD): ")
-        new_end = get_valid_date("Enter End Date (YYYY-MM-DD): ")
+        new_start = get_valid_date(
+            "Enter Start Date (YYYY-MM-DD): "
+        )
+
+        new_end = get_valid_date(
+            "Enter End Date (YYYY-MM-DD): "
+        )
 
         if new_end < new_start:
-            print("End date cannot be before start date!")
+            print("Invalid date range!")
             return
 
-        new_transport = input("Enter Transport Mode: ").strip()
-        transport_cost = get_positive_number("Enter Transport Cost: ")
+        new_transport = input("Enter Transport Mode: ")
 
-        expense_category = input("Enter Expense Category: ").strip()
-        expense_amount = get_positive_number("Enter Expense Amount: ")
+        transport_cost = get_positive_number(
+            "Enter Transport Cost: "
+        )
 
-        travel_category = input("Enter Travel Category: ").strip()
-        budget = get_positive_number("Enter Trip Budget: ")
+        expense_category = input(
+            "Enter Expense Category: "
+        )
+
+        expense_amount = get_positive_number(
+            "Enter Expense Amount: "
+        )
+
+        travel_category = input(
+            "Enter Travel Category: "
+        )
+
+        budget = get_positive_number(
+            "Enter Trip Budget: "
+        )
 
         new_record = {
+
             "trip_id": new_id,
             "city": new_city,
             "start_date": str(new_start),
@@ -297,33 +489,50 @@ def add_trip():
             "expense_amount": expense_amount,
             "travel_category": travel_category,
             "budget": budget
+
         }
 
         records.append(new_record)
+
         save_json(records)
         save_csv(records)
 
-        print("New Trip Added Successfully!")
+        print("Trip Added Successfully!")
 
     except ValueError:
-        print("Invalid Trip ID!")
+        print("Invalid Input!")
 
+
+# 14. VIEW TRIPS
 
 def view_trips():
-    print("\n===== ALL TRIP RECORDS =====")
+
+    print("\n===== ALL TRIPS =====")
+
+    if not records:
+        print("No trips available!")
+        return
 
     for record in records:
-        print("\n--------------------")
+
+        print("\n----------------")
+
         for key, value in record.items():
             print(key, ":", value)
 
 
+# 15. SEARCH TRIP
+
 def search_trip():
+
     try:
-        search_id = int(input("Enter Trip ID to Search: "))
+
+        search_id = int(input("Enter Trip ID: "))
 
         for record in records:
+
             if int(record["trip_id"]) == search_id:
+
                 print("\nTrip Found!")
                 print(record)
                 return
@@ -331,20 +540,26 @@ def search_trip():
         print("Trip Not Found!")
 
     except ValueError:
-        print("Enter a valid Trip ID!")
+        print("Invalid Trip ID!")
 
+
+# 16. UPDATE TRIP
 
 def update_trip():
+
     try:
-        update_id = int(input("Enter Trip ID to Update: "))
+
+        update_id = int(input("Enter Trip ID: "))
 
         for record in records:
+
             if int(record["trip_id"]) == update_id:
-                new_amount = get_positive_number(
-                    "Enter Updated Expense Amount: "
+
+                amount = get_positive_number(
+                    "Enter New Expense Amount: "
                 )
 
-                record["expense_amount"] = new_amount
+                record["expense_amount"] = amount
 
                 save_json(records)
                 save_csv(records)
@@ -355,69 +570,64 @@ def update_trip():
         print("Trip Not Found!")
 
     except ValueError:
-        print("Invalid Trip ID!")
+        print("Invalid Input!")
 
 
-def calculate_trip_cost(record):
-    return (
-        float(record["transport_cost"])
-        + float(record["expense_amount"])
-    )
-
+# 17. DATA ANALYSIS
 
 def show_analysis():
+
     if not records:
-        print("No records available.")
+        print("No records available!")
         return
 
     total_cost = 0
-    category_expenses = {}
-
-    print("\n===== TRIPWISE ANALYSIS =====")
 
     for record in records:
-        cost = calculate_trip_cost(record)
-        total_cost += cost
 
-        category = record["expense_category"]
-
-        category_expenses[category] = (
-            category_expenses.get(category, 0)
+        cost = (
+            float(record["transport_cost"])
             + float(record["expense_amount"])
         )
 
-        print(record["city"], "- Total Trip Cost:", cost)
+        total_cost += cost
 
-    print("\nTotal Trip Cost:", total_cost)
-    print("Average Trip Cost:", total_cost / len(records))
+        print(
+            record["city"],
+            "Total Cost:",
+            cost
+        )
 
-    print("\nCategory Wise Expenses:")
-    for category, amount in category_expenses.items():
-        print(category, ":", amount)
+    print("Total Cost:", total_cost)
 
-    print("\nBudget Variance:")
-    for record in records:
-        variance = float(record["budget"]) - calculate_trip_cost(record)
-        print(record["city"], ":", variance)
+    print(
+        "Average Cost:",
+        total_cost / len(records)
+    )
 
+
+# 18. DATA CLEANING
 
 def clean_records():
+
     global records
 
     cleaned = []
     seen_ids = set()
 
     for record in records:
+
         try:
+
             trip_key = int(record["trip_id"])
 
             if trip_key in seen_ids:
                 continue
 
-            if float(record["transport_cost"]) < 0:
-                continue
-
-            if float(record["expense_amount"]) < 0:
+            if (
+                float(record["transport_cost"]) < 0
+                or float(record["expense_amount"]) < 0
+            ):
                 continue
 
             seen_ids.add(trip_key)
@@ -432,10 +642,11 @@ def clean_records():
     save_csv(records)
 
     print("Data Cleaning Completed!")
-    print("Valid Records:", len(records))
 
 
+# ==========================================
 # CO2 MENU
+# ==========================================
 
 while True:
 
@@ -453,7 +664,7 @@ while True:
     print("8. View CSV Data")
     print("9. Exit CO2")
 
-    choice = input("\nEnter Your Choice: ")
+    choice = input("Enter Your Choice: ")
 
     if choice == "1":
         add_trip()
@@ -474,89 +685,168 @@ while True:
         clean_records()
 
     elif choice == "7":
-        print("\nJSON DATA:")
         print(load_json())
 
     elif choice == "8":
-        print("\nCSV DATA:")
         print(load_csv())
 
     elif choice == "9":
-        print("\nTRIPWISE CO2 COMPLETED!")
+        print("CO2 Completed!")
         break
 
     else:
-        print("Invalid Choice! Try Again.")
+        print("Invalid Choice!")
 
 
 # ==========================================
-# CO3 - NUMPY DATA ANALYSIS
+# CO3 - NUMPY IMPLEMENTATION
 # ==========================================
 
 print("\n================================")
-print("       TRIPWISE CO3 - NUMPY")
+print("       CO3 - NUMPY ANALYSIS")
 print("================================")
 
-if records:
+
+# 1. LOAD TRIP DATA
+
+trip_data = load_json()
+
+if trip_data:
+
+    # 2. NUMPY ARRAYS
 
     trip_ids = np.array([
-        int(r["trip_id"]) for r in records
+        int(record["trip_id"])
+        for record in trip_data
     ])
 
     transport_costs = np.array([
-        float(r["transport_cost"]) for r in records
+        float(record["transport_cost"])
+        for record in trip_data
     ])
 
     expense_amounts = np.array([
-        float(r["expense_amount"]) for r in records
+        float(record["expense_amount"])
+        for record in trip_data
     ])
 
     budgets = np.array([
-        float(r["budget"]) for r in records
+        float(record["budget"])
+        for record in trip_data
     ])
 
+
+    # 3. DISPLAY ARRAYS
+
     print("\n===== NUMPY ARRAYS =====")
+
     print("Trip IDs:", trip_ids)
     print("Transport Costs:", transport_costs)
     print("Expense Amounts:", expense_amounts)
     print("Budgets:", budgets)
 
-    print("\n===== ARRAY PROPERTIES =====")
-    print("Shape:", trip_ids.shape)
-    print("Data Type:", transport_costs.dtype)
-    print("Number of Trips:", len(trip_ids))
 
-    print("\n===== NUMPY STATISTICS =====")
-    print("Total Expense:", np.sum(expense_amounts))
-    print("Average Expense:", np.mean(expense_amounts))
-    print("Maximum Expense:", np.max(expense_amounts))
-    print("Minimum Expense:", np.min(expense_amounts))
-    print("Standard Deviation:", np.std(expense_amounts))
+    # 4. ARRAY SHAPE
 
-    print("\n===== VECTORIZED OPERATIONS =====")
+    print("\n===== ARRAY SHAPE =====")
 
-    total_trip_costs = transport_costs + expense_amounts
+    print("Trip ID Shape:", trip_ids.shape)
+    print("Transport Shape:", transport_costs.shape)
+    print("Expense Shape:", expense_amounts.shape)
+
+
+    # 5. DATA TYPE
+
+    print("\n===== DATA TYPE =====")
+
+    print("Trip ID Type:", trip_ids.dtype)
+    print("Transport Cost Type:", transport_costs.dtype)
+    print("Expense Amount Type:", expense_amounts.dtype)
+
+
+    # 6. STATISTICAL OPERATIONS
+
+    print("\n===== STATISTICAL OPERATIONS =====")
+
+    print("Total Transport Cost:",
+          np.sum(transport_costs))
+
+    print("Total Expense:",
+          np.sum(expense_amounts))
+
+    print("Average Expense:",
+          np.mean(expense_amounts))
+
+    print("Maximum Expense:",
+          np.max(expense_amounts))
+
+    print("Minimum Expense:",
+          np.min(expense_amounts))
+
+    print("Standard Deviation:",
+          np.std(expense_amounts))
+
+
+    # 7. VECTORIZATION
+
+    print("\n===== VECTORIZATION =====")
+
+    total_trip_costs = (
+        transport_costs + expense_amounts
+    )
 
     print("Total Trip Costs:", total_trip_costs)
 
+
+    # 8. BROADCASTING
+
     print("\n===== BROADCASTING =====")
 
-    updated_costs = total_trip_costs + 500
+    extra_charges = 500
+
+    updated_costs = total_trip_costs + extra_charges
+
+    print("Original Costs:", total_trip_costs)
+    print("Extra Charges:", extra_charges)
     print("Updated Costs:", updated_costs)
 
-    print("\n===== BUDGET ANALYSIS =====")
+
+    # 9. BUDGET COMPARISON
+
+    print("\n===== BUDGET COMPARISON =====")
 
     remaining_budget = budgets - total_trip_costs
+
+    print("Budgets:", budgets)
     print("Remaining Budget:", remaining_budget)
 
-    print("\n===== BOOLEAN FILTERING =====")
 
-    expensive_trips = total_trip_costs > 5000
-    print("Trips Above 5000:", expensive_trips)
+    # 10. PYTHON LOOP COMPARISON
 
-    print("\n===== CO3 COMPLETED =====")
+    print("\n===== LOOP COMPARISON =====")
+
+    print("NumPy Result:")
+    print(total_trip_costs * 2)
+
+    print("Python Loop Result:")
+
+    loop_result = []
+
+    for cost in total_trip_costs:
+        loop_result.append(cost * 2)
+
+    print(loop_result)
+
 
 else:
-    print("No trip records available!")
 
-print("\n===== TRIPWISE PROJECT COMPLETED =====")
+    print("No trip data available for NumPy analysis.")
+
+
+# ==========================================
+# PROJECT COMPLETED
+# ==========================================
+
+print("\n================================")
+print("     TRIPWISE PROJECT COMPLETED")
+print("================================")
